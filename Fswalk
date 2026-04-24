@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Walk Sheet">
+<title>Pre-Audit Walk Sheet</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--dark:#222;--mid:#777;--light:#aaa;--border:#e0e0e0;--bg:#f7f7f7;--white:#fff}
+body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;padding-bottom:80px}
+
+/* HEADER */
+.hdr{background:var(–dark);color:var(–white);padding:12px 16px 10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.hdr-title{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:4px}
+.dept-pills{display:flex;gap:6px;flex-wrap:wrap}
+.dpill{background:rgba(255,255,255,.08);border:1px solid transparent;border-radius:20px;padding:4px 9px;font-size:11px;cursor:pointer;display:flex;gap:4px}
+.dpill.active{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3)}
+.dpill .pn{color:#888}.dpill .ps{color:#fff;font-weight:700}
+.dpill .pc{color:#666;font-size:10px}
+.score-wrap{text-align:right}
+.score-lbl{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.1em}
+.score-num{font-size:40px;font-weight:800;line-height:1;color:#fff}
+
+/* META */
+.meta{background:#fff;border-bottom:1px solid var(–border);padding:9px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.mf{display:flex;align-items:center;gap:5px}
+.mf label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(–light)}
+.mf input{border:none;border-bottom:1.5px solid var(–border);background:transparent;font-size:13px;color:var(–dark);width:100px;outline:none;padding:2px 3px}
+.mf input:focus{border-bottom-color:var(–dark)}
+.meta-date{font-size:13px;color:var(–mid)}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(–border);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:60px;padding:11px 6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(–light);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.active{color:var(–dark);border-bottom-color:var(–dark)}
+
+/* FILTER */
+.filters{background:#fff;border-bottom:1px solid var(–border);padding:7px 16px;display:flex;gap:7px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.filters::-webkit-scrollbar{display:none}
+.fl{font-size:10px;color:var(–light);text-transform:uppercase;letter-spacing:.08em;margin-right:3px;white-space:nowrap}
+.fbtn{font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(–border);background:#fff;color:var(–mid);cursor:pointer;white-space:nowrap}
+.fbtn.active{background:var(–dark);color:#fff;border-color:var(–dark)}
+
+/* CONTENT */
+.content{padding:12px 12px 0}
+.dept-panel{display:none}.dept-panel.active{display:block}
+
+/* SECTION HEADERS */
+.sec-hdr{display:flex;align-items:center;gap:8px;margin:14px 0 7px}
+.sec-hdr:first-child{margin-top:0}
+.sbadge{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:4px;color:#fff}
+.sbadge-af{background:#111}.sbadge-h{background:#333}.sbadge-m{background:#777}.sbadge-l{background:#aaa}
+.sinfo{font-size:11px;color:var(–light)}
+.scount{font-size:11px;color:#ccc;margin-left:auto}
+
+/* AUTO FAIL CARDS */
+.af-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;margin-bottom:7px;cursor:pointer;background:#111}
+.af-card.triggered{opacity:.55}
+.af-icon{font-size:18px;flex-shrink:0}
+.af-title{font-size:11px;font-weight:700;color:#fff;margin-bottom:2px}
+.af-body{font-size:11px;color:#999;line-height:1.4}
+
+/* VIOLATION CARDS */
+.vcard{background:#fff;border:1.5px solid var(–border);border-radius:10px;margin-bottom:7px;overflow:hidden}
+.vcard.obs{border-color:#555;background:#efefef}
+.vcard.hidden{display:none}
+.vhdr{display:flex;align-items:center;gap:10px;padding:12px 11px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.vcheck{width:26px;height:26px;border:2px solid var(–border);border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#fff;transition:all .15s}
+.obs .vcheck{background:#333;border-color:#333;color:#fff}
+.vname{flex:1;font-size:13px;line-height:1.35;color:#555}
+.obs .vname{color:var(–dark);font-weight:500}
+.vq{font-size:9px;color:#ccc;flex-shrink:0}
+.vpts{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;flex-shrink:0;background:#f0f0f0;color:#bbb}
+.obs .vpts{background:#333;color:#fff}
+.vdetail{display:none;padding:0 11px 12px;border-top:1px solid var(–border)}
+.vcard.expanded .vdetail{display:block}
+.vnote{width:100%;margin:9px 0 0;border:1.5px solid var(–border);border-radius:8px;padding:8px 10px;font-size:14px;color:var(–dark);background:#fff;resize:none;outline:none;min-height:52px;font-family:-apple-system,‘Helvetica Neue’,sans-serif}
+.vnote:focus{border-color:#888}
+.vnote::placeholder{color:#ccc}
+
+/* BOTTOM BAR */
+.bbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(–border);padding:9px 12px;display:flex;align-items:center;gap:8px;z-index:100;box-shadow:0 -3px 16px rgba(0,0,0,.07)}
+.bstat{display:flex;flex-direction:column;align-items:center;flex:1}
+.bnum{font-size:19px;font-weight:700;line-height:1}
+.blbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(–light);margin-top:1px;white-space:nowrap}
+.bdiv{width:1px;height:30px;background:var(–border);flex-shrink:0}
+.pdf-btn{background:var(–dark);color:#fff;border:none;border-radius:10px;padding:11px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;letter-spacing:.04em}
+.reset-btn{background:#f0f0f0;color:var(–dark);border:none;border-radius:10px;padding:11px 10px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+
+/* PHOTO */
+.photo-btn{margin-top:8px;width:100%;padding:10px;border:1.5px dashed #ddd;border-radius:8px;background:#fafafa;color:#888;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.photo-btn:active{background:#f0f0f0}
+.photo-input{display:none}
+.photo-thumb{position:relative;display:inline-block;margin-top:8px}
+.photo-thumb img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;border:1.5px solid #e0e0e0;display:block}
+.photo-remove{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+
+/* PRINT STYLES */
+@media print{
+.hdr,.meta,.tabs,.filters,.bbar{display:none!important}
+body{padding:0;background:#fff}
+.dept-panel{display:block!important}
+.print-only{display:block!important}
+.no-print{display:none!important}
+.vcard.hidden{display:none!important}
+}
+.print-only{display:none}
+</style>
+
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">Pre-Audit Walk Sheet</div>
+      <div class="dept-pills" id="deptPills"></div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-lbl">Store Score</div>
+      <div class="score-num" id="storeScore">100</div>
+    </div>
+  </div>
+</div>
+
+<div class="meta">
+  <div class="meta-date" id="metaDateDisplay"></div>
+  <div class="mf"><label>Mgr</label><input type="text" id="mgrInput" placeholder="Your name"></div>
+  <div class="mf"><label>Lead</label><input type="text" id="leadInput" placeholder="Lead name"></div>
+</div>
+
+<div class="tabs" id="tabBar"></div>
+
+<div class="filters">
+  <span class="fl">Show:</span>
+  <button class="fbtn active" data-f="all" onclick="setFilter('all')">All</button>
+  <button class="fbtn" data-f="high" onclick="setFilter('high')">High</button>
+  <button class="fbtn" data-f="med" onclick="setFilter('med')">Med</button>
+  <button class="fbtn" data-f="obs" onclick="setFilter('obs')">Observed</button>
+</div>
+
+<div class="content" id="deptPanels"></div>
+
+<div class="bbar">
+  <div class="bstat"><div class="bnum" id="bObs">0</div><div class="blbl">Observed</div></div>
+  <div class="bdiv"></div>
+  <div class="bstat"><div class="bnum" id="bDeptScore">100</div><div class="blbl" id="bDeptName">Score</div></div>
+  <div class="bdiv"></div>
+  <div class="bstat"><div class="bnum" id="bStore">100</div><div class="blbl">Store</div></div>
+  <div class="bdiv"></div>
+  <button class="pdf-btn" onclick="generatePDF()">PDF →</button>
+  <button class="reset-btn" onclick="newWalk()">↺</button>
+</div>
+
+<script>
+const DEPTS = [
+  {id:'deli',name:'Deli',
+   af:['NO WATER in department while operating — stop food prep, call Division Food Safety','SEWAGE BACKUP while operating — close department, call Division Food Safety'],
+   high:[
+    {n:'Personal items / food / drinks on or above food contact surfaces',q:'Q100'},
+    {n:'Apron worn to restroom, breakroom, or outside building',q:'Q100'},
+    {n:'Associate did not wash hands when required',q:'Q101'},
+    {n:'Associate did not follow proper handwashing procedure',q:'Q101'},
+    {n:'Associate washed hands not at designated handsink',q:'Q101'},
+    {n:'Barehand contact with ready-to-eat (RTE) food',q:'Q102'},
+    {n:'Gloves not changed between raw and RTE tasks',q:'Q102'},
+    {n:'Gloves reused after removal',q:'Q102'},
+    {n:'Gloves not worn over bandages or cuts',q:'Q102'},
+    {n:'Hot holding temp below 135°F — prep area',q:'Q200'},
+    {n:'Hot holding temp below 135°F — sales floor',q:'Q200'},
+    {n:'Items using Time as Public Health Control not labeled with discard time — or time exceeds 4 hours (hot)',q:'Q200'},
+    {n:'Cold holding temp above 41°F — prep area',q:'Q201'},
+    {n:'Cold holding temp above 41°F — sales floor',q:'Q201'},
+    {n:'Items using Time as Public Health Control not labeled with discard time — or time exceeds 4 hours (cold)',q:'Q201'},
+    {n:'Expired RTE/TCS food in prep area or walk-in',q:'Q300'},
+    {n:'Expired RTE/TCS food in sales floor case',q:'Q300'},
+    {n:'Raw over ready-to-eat in cooler or storage',q:'Q400'},
+    {n:'Food uncovered with overhead contamination risk',q:'Q400'},
+    {n:'Food in contact with soiled equipment, cardboard, or carts',q:'Q400'},
+    {n:'Slicer soiled — food debris or build-up present',q:'Q402'},
+    {n:'Cutting board soiled — encrusted debris or excessive build-up',q:'Q402'},
+    {n:'Utensils or knives soiled — 2 or more',q:'Q402'},
+    {n:'Food containers, pans, or bowls soiled',q:'Q402'},
+    {n:'Scale pad top soiled',q:'Q402'},
+    {n:'Prep sink soiled',q:'Q402'},
+    {n:'3-compartment sink: improper sanitizer concentration',q:'Q403'},
+    {n:'Spray bottles or buckets: improper sanitizer concentration',q:'Q403'},
+    {n:'Improper wash / rinse / sanitize procedure',q:'Q403'},
+    {n:'Pest evidence observed — rodent, cockroach, or fly',q:'Q500'},
+   ],
+   med:[
+    {n:'Handsink blocked or not accessible',q:'Q103'},
+    {n:'Handsink not supplied with soap',q:'Q103'},
+    {n:'Handsink not supplied with paper towels',q:'Q103'},
+    {n:'Handsink improperly used — food prep or storage in sink',q:'Q103'},
+    {n:'Handsink water temperature below 85°F',q:'Q103'},
+    {n:'No water at handsink (hot or cold)',q:'Q103'},
+    {n:'Improper cooling method — tight lid, deep pan, or room temp',q:'Q202'},
+    {n:'TCS food thawing in standing water',q:'Q203'},
+    {n:'TCS food thawing at room temperature',q:'Q203'},
+    {n:'No date mark on RTE/TCS food held over 24 hours — prep area',q:'Q301'},
+    {n:'No date mark on RTE/TCS food held over 24 hours — sales floor',q:'Q301'},
+    {n:'Chemicals improperly stored near food or food contact surfaces',q:'Q404'},
+    {n:'Chemicals improperly labeled — 2 or more',q:'Q404'},
+    {n:'Wiping cloths not stored in sanitizer solution between uses',q:'Q405'},
+    {n:'Floors soiled with excessive build-up',q:'Q503'},
+    {n:'Drains soiled or clogged',q:'Q503'},
+    {n:'Standing water present in prep or storage area',q:'Q503'},
+    {n:'Full-service case interior soiled — tracks, vents, drip tray',q:'Q504'},
+    {n:'Temp log incomplete or not filled out',q:'Q800'},
+   ],
+   low:[
+    {n:'Evidence of eating, drinking, or tobacco in food area',q:'Q100'},
+    {n:'Chemicals improperly used or dispensed',q:'Q404'},
+    {n:'Non-food contact surfaces soiled — walls, shelving, equipment exterior',q:'Q505'},
+    {n:'Hot holding case exterior soiled',q:'Q505'},
+    {n:'Touch points or door handles heavily soiled',q:'Q505'},
+    {n:'Display screen or light panels heavily soiled',q:'Q505'},
+    {n:'Exterior door left open when not in active use',q:'Q506'},
+    {n:'Floor, wall, or ceiling in disrepair',q:'Q507'},
+    {n:'Door or door sweep in disrepair — gap present',q:'Q507'},
+    {n:'Plumbing leak or faucet in disrepair',q:'Q507'},
+    {n:'Food or packaging not elevated 6 inches off floor',q:'Q600'},
+    {n:'Food packaging not protected from overhead contamination',q:'Q600'},
+    {n:'Food contact surface in disrepair or damaged',q:'Q601'},
+    {n:'Cutting board with deep grooves — no longer cleanable',q:'Q601'},
+    {n:'Knives or utensils in disrepair, damaged, or rust present',q:'Q601'},
+    {n:'Non-food contact equipment in disrepair or damaged',q:'Q602'},
+    {n:'Cardboard reused or lining shelves',q:'Q602'},
+    {n:'No probe thermometer available',q:'Q700'},
+    {n:'No quat test strips available or strips expired',q:'Q700'},
+    {n:'No chlorine test strips available or strips expired',q:'Q700'},
+    {n:'Consumer advisory not posted where required',q:'Q801'},
+   ]
+  },
+  {id:'bakery',name:'Bakery',
+   af:['NO WATER in department while operating — stop food prep, call Division Food Safety','SEWAGE BACKUP while operating — close department, call Division Food Safety'],
+   high:[
+    {n:'Personal items / food / drinks on or above food contact surfaces',q:'Q100'},
+    {n:'Apron worn to restroom, breakroom, or outside building',q:'Q100'},
+    {n:'Associate did not wash hands when required',q:'Q101'},
+    {n:'Associate did not follow proper handwashing procedure',q:'Q101'},
+    {n:'Associate washed hands not at designated handsink',q:'Q101'},
+    {n:'Barehand contact with ready-to-eat baked goods',q:'Q102'},
+    {n:'Gloves not changed between tasks',q:'Q102'},
+    {n:'Gloves reused after removal',q:'Q102'},
+    {n:'Gloves not worn over bandages or cuts',q:'Q102'},
+    {n:'Cold holding temp above 41°F — TCS filled pastries or cream items',q:'Q201'},
+    {n:'Items using Time as Public Health Control not labeled with discard time — or time exceeds 4 hours (cold)',q:'Q201'},
+    {n:'Expired RTE/TCS bakery product in case or storage',q:'Q300'},
+    {n:'Food uncovered with overhead contamination risk',q:'Q400'},
+    {n:'Food in contact with soiled equipment or cardboard',q:'Q400'},
+    {n:'Bread slicer soiled with encrusted debris',q:'Q402'},
+    {n:'Mixer or attachments soiled with old food debris',q:'Q402'},
+    {n:'Cutting board soiled — encrusted debris or excessive build-up',q:'Q402'},
+    {n:'Food containers, pans, or bowls soiled',q:'Q402'},
+    {n:'Prep sink soiled',q:'Q402'},
+    {n:'3-compartment sink: improper sanitizer concentration',q:'Q403'},
+    {n:'Spray bottles or buckets: improper sanitizer concentration',q:'Q403'},
+    {n:'Improper wash / rinse / sanitize procedure',q:'Q403'},
+    {n:'Dish machine not reaching final rinse temp of 180°F',q:'Q403'},
+    {n:'Pest evidence observed — rodent, cockroach, fly, or stored product pest',q:'Q500'},
+   ],
+   med:[
+    {n:'Handsink blocked or not accessible',q:'Q103'},
+    {n:'Handsink not supplied with soap',q:'Q103'},
+    {n:'Handsink not supplied with paper towels',q:'Q103'},
+    {n:'Handsink water temperature below 85°F',q:'Q103'},
+    {n:'No water at handsink (hot or cold)',q:'Q103'},
+    {n:'Improper cooling method used on hot baked goods',q:'Q202'},
+    {n:'No date mark on TCS bakery item held over 24 hours',q:'Q301'},
+    {n:'Chemicals improperly stored near food or food contact surfaces',q:'Q404'},
+    {n:'Chemicals improperly labeled — 2 or more',q:'Q404'},
+    {n:'Wiping cloths not stored in sanitizer solution between uses',q:'Q405'},
+    {n:'Floors soiled with excessive build-up',q:'Q503'},
+    {n:'Drains soiled or clogged',q:'Q503'},
+    {n:'Standing water present',q:'Q503'},
+    {n:'Temp log incomplete or not filled out',q:'Q800'},
+   ],
+   low:[
+    {n:'Evidence of eating, drinking, or tobacco in food area',q:'Q100'},
+    {n:'Proofer interior heavily soiled',q:'Q505'},
+    {n:'Oven interior excessively soiled with burnt debris',q:'Q505'},
+    {n:'Non-food contact surfaces soiled — walls, shelving, equipment exterior',q:'Q505'},
+    {n:'Touch points or door handles heavily soiled',q:'Q505'},
+    {n:'Exterior door left open when not in active use',q:'Q506'},
+    {n:'Floor, wall, or ceiling in disrepair',q:'Q507'},
+    {n:'Door or door sweep in disrepair — gap present',q:'Q507'},
+    {n:'Plumbing leak or faucet in disrepair',q:'Q507'},
+    {n:'Food or packaging not elevated 6 inches off floor',q:'Q600'},
+    {n:'Food packaging not protected from overhead contamination',q:'Q600'},
+    {n:'Open food not protected from consumer — no sneeze guard',q:'Q600'},
+    {n:'Food contact surface in disrepair or damaged',q:'Q601'},
+    {n:'Cutting board with deep grooves — no longer cleanable',q:'Q601'},
+    {n:'Knives or utensils in disrepair, damaged, or rust present',q:'Q601'},
+    {n:'Non-food contact equipment in disrepair or damaged',q:'Q602'},
+    {n:'Excessive ice build-up in cooler or freezer',q:'Q602'},
+    {n:'Cardboard reused or lining shelves',q:'Q602'},
+    {n:'No probe thermometer available',q:'Q700'},
+    {n:'No quat or chlorine test strips — or strips expired',q:'Q700'},
+    {n:'No dish machine temperature measuring device or label',q:'Q700'},
+   ]
+  },
+  {id:'meat',name:'Meat/Seafood',
+   af:['NO WATER in department while operating — stop food prep, call Division Food Safety','SEWAGE BACKUP while operating — close department, call Division Food Safety'],
+   high:[
+    {n:'Personal items / food / drinks on or above food contact surfaces',q:'Q100'},
+    {n:'Apron worn to restroom, breakroom, or outside building',q:'Q100'},
+    {n:'Associate did not wash hands when required',q:'Q101'},
+    {n:'Associate did not follow proper handwashing procedure',q:'Q101'},
+    {n:'Associate washed hands not at designated handsink',q:'Q101'},
+    {n:'Barehand contact with ready-to-eat product',q:'Q102'},
+    {n:'Gloves not changed between raw and RTE tasks',q:'Q102'},
+    {n:'Gloves reused after removal',q:'Q102'},
+    {n:'Gloves not worn over bandages or cuts',q:'Q102'},
+    {n:'Cold holding temp above 41°F — prep area',q:'Q201'},
+    {n:'Cold holding temp above 41°F — sales floor case',q:'Q201'},
+    {n:'Items using Time as Public Health Control not labeled with discard time — or time exceeds 4 hours (cold)',q:'Q201'},
+    {n:'Expired RTE/TCS product in prep area or walk-in',q:'Q300'},
+    {n:'Expired RTE/TCS product in sales floor case',q:'Q300'},
+    {n:'Raw animal foods not stored by cooking temperature hierarchy',q:'Q400'},
+    {n:'Food uncovered with overhead contamination risk',q:'Q400'},
+    {n:'Food in contact with soiled equipment or cardboard',q:'Q400'},
+    {n:'Grinder soiled — food debris or build-up present',q:'Q402'},
+    {n:'Band saw soiled with encrusted debris',q:'Q402'},
+    {n:'Cuber or tenderizer soiled',q:'Q402'},
+    {n:'Cutting board soiled — encrusted debris or excessive build-up',q:'Q402'},
+    {n:'Utensils or knives soiled — 2 or more',q:'Q402'},
+    {n:'Food containers, pans, or bowls soiled',q:'Q402'},
+    {n:'Scale pad top soiled',q:'Q402'},
+    {n:'Prep sink soiled',q:'Q402'},
+    {n:'3-compartment sink: improper sanitizer concentration',q:'Q403'},
+    {n:'Spray bottles or buckets: improper sanitizer concentration',q:'Q403'},
+    {n:'Improper wash / rinse / sanitize procedure',q:'Q403'},
+    {n:'Pest evidence observed — rodent, cockroach, or fly',q:'Q500'},
+   ],
+   med:[
+    {n:'Handsink blocked or not accessible',q:'Q103'},
+    {n:'Handsink not supplied with soap',q:'Q103'},
+    {n:'Handsink not supplied with paper towels',q:'Q103'},
+    {n:'Handsink water temperature below 85°F',q:'Q103'},
+    {n:'No water at handsink (hot or cold)',q:'Q103'},
+    {n:'TCS food thawing in standing water',q:'Q203'},
+    {n:'TCS food thawing at room temperature',q:'Q203'},
+    {n:'Vacuum packaged raw finfish thawing completely sealed',q:'Q203'},
+    {n:'No date mark on RTE/TCS food held over 24 hours — prep area',q:'Q301'},
+    {n:'No date mark on RTE/TCS food held over 24 hours — sales floor',q:'Q301'},
+    {n:'Chemicals improperly stored near food or food contact surfaces',q:'Q404'},
+    {n:'Chemicals improperly labeled — 2 or more',q:'Q404'},
+    {n:'Wiping cloths not stored in sanitizer solution between uses',q:'Q405'},
+    {n:'Floors soiled with excessive build-up',q:'Q503'},
+    {n:'Drains soiled or clogged',q:'Q503'},
+    {n:'Standing water present in prep or storage area',q:'Q503'},
+    {n:'Full-service case interior soiled — tracks, vents, drip tray',q:'Q504'},
+    {n:'Shellstock tags not retained 90 days or missing last sold date',q:'Q800'},
+    {n:'Temp log incomplete or not filled out',q:'Q800'},
+   ],
+   low:[
+    {n:'Evidence of eating, drinking, or tobacco in food area',q:'Q100'},
+    {n:'Non-food contact surfaces soiled — walls, shelving, equipment exterior',q:'Q505'},
+    {n:'Walk-in cooler or freezer interior soiled (not floor)',q:'Q505'},
+    {n:'Touch points or door handles heavily soiled',q:'Q505'},
+    {n:'Exterior door left open when not in active use',q:'Q506'},
+    {n:'Floor, wall, or ceiling in disrepair',q:'Q507'},
+    {n:'Door or door sweep in disrepair — gap present',q:'Q507'},
+    {n:'Plumbing leak or faucet in disrepair',q:'Q507'},
+    {n:'Food or packaging not elevated 6 inches off floor',q:'Q600'},
+    {n:'Food packaging not protected from overhead contamination',q:'Q600'},
+    {n:'Food contact surface in disrepair or damaged',q:'Q601'},
+    {n:'Cutting board with deep grooves — no longer cleanable',q:'Q601'},
+    {n:'Knives or utensils in disrepair, damaged, or rust present',q:'Q601'},
+    {n:'Utensils improperly stored when in use',q:'Q601'},
+    {n:'Non-food contact equipment in disrepair or damaged',q:'Q602'},
+    {n:'Excessive ice build-up in cooler or freezer',q:'Q602'},
+    {n:'Cardboard reused or lining shelves',q:'Q602'},
+    {n:'No probe thermometer available',q:'Q700'},
+    {n:'No quat test strips available or expired',q:'Q700'},
+    {n:'No chlorine test strips available or expired',q:'Q700'},
+    {n:'Consumer advisory not posted where required — seafood',q:'Q801'},
+   ]
+  },
+  {id:'produce',name:'Produce',
+   af:['NO WATER in department while operating — stop food prep, call Division Food Safety','SEWAGE BACKUP while operating — close department, call Division Food Safety'],
+   high:[
+    {n:'Personal items / food / drinks on or above food contact surfaces',q:'Q100'},
+    {n:'Apron worn to restroom, breakroom, or outside building',q:'Q100'},
+    {n:'Associate did not wash hands when required',q:'Q101'},
+    {n:'Associate did not follow proper handwashing procedure',q:'Q101'},
+    {n:'Associate washed hands not at designated handsink',q:'Q101'},
+    {n:'Barehand contact with ready-to-eat cut produce',q:'Q102'},
+    {n:'Gloves not changed between tasks',q:'Q102'},
+    {n:'Gloves reused after removal',q:'Q102'},
+    {n:'Gloves not worn over bandages or cuts',q:'Q102'},
+    {n:'Cold holding temp above 41°F — cut fruit, cut veg, or TCS items',q:'Q201'},
+    {n:'Items using Time as Public Health Control not labeled with discard time — or time exceeds 4 hours (cold)',q:'Q201'},
+    {n:'Expired RTE/TCS produce item in case or storage',q:'Q300'},
+    {n:'Washed produce not protected from contamination source',q:'Q400'},
+    {n:'Produce stored with or above raw animal product',q:'Q400'},
+    {n:'Food uncovered with overhead contamination risk',q:'Q400'},
+    {n:'Produce not washed using ProduceMaxx before processing',q:'Q401'},
+    {n:'ProduceMaxx solution at improper concentration — must be 30-60 ppm',q:'Q401'},
+    {n:'Cutting board soiled — encrusted debris or excessive build-up',q:'Q402'},
+    {n:'Utensils or knives soiled — 2 or more',q:'Q402'},
+    {n:'Food containers, pans, or bowls soiled',q:'Q402'},
+    {n:'Prep sink soiled',q:'Q402'},
+    {n:'3-compartment sink: improper sanitizer concentration',q:'Q403'},
+    {n:'Spray bottles or buckets: improper sanitizer concentration',q:'Q403'},
+    {n:'Pest evidence observed — rodent, cockroach, fly, or stored product pest',q:'Q500'},
+   ],
+   med:[
+    {n:'Handsink blocked or not accessible',q:'Q103'},
+    {n:'Handsink not supplied with soap',q:'Q103'},
+    {n:'Handsink not supplied with paper towels',q:'Q103'},
+    {n:'Handsink water temperature below 85°F',q:'Q103'},
+    {n:'No water at handsink (hot or cold)',q:'Q103'},
+    {n:'No date mark on cut/prepared TCS produce held over 24 hours',q:'Q301'},
+    {n:'No ProduceMaxx test strips available or strips expired',q:'Q401'},
+    {n:'Chemicals improperly stored near food or produce',q:'Q404'},
+    {n:'Chemicals improperly labeled — 2 or more',q:'Q404'},
+    {n:'Wiping cloths not stored in sanitizer solution between uses',q:'Q405'},
+    {n:'Floors soiled with excessive build-up',q:'Q503'},
+    {n:'Drains soiled or clogged',q:'Q503'},
+    {n:'Standing water present',q:'Q503'},
+    {n:'Display case interior soiled',q:'Q504'},
+    {n:'Temp log incomplete or not filled out',q:'Q800'},
+   ],
+   low:[
+    {n:'Evidence of eating, drinking, or tobacco in food area',q:'Q100'},
+    {n:'Wet rack nozzles or interior heavily soiled',q:'Q505'},
+    {n:'Non-food contact surfaces soiled — walls, shelving, equipment exterior',q:'Q505'},
+    {n:'Touch points or door handles heavily soiled',q:'Q505'},
+    {n:'Exterior door left open when not in active use',q:'Q506'},
+    {n:'Floor, wall, or ceiling in disrepair',q:'Q507'},
+    {n:'Door or door sweep in disrepair — gap present',q:'Q507'},
+    {n:'Plumbing leak or faucet in disrepair',q:'Q507'},
+    {n:'Food or packaging not elevated 6 inches off floor',q:'Q600'},
+    {n:'Food packaging not protected from overhead contamination',q:'Q600'},
+    {n:'Open food not protected from consumer — no sneeze guard',q:'Q600'},
+    {n:'Food contact surface in disrepair or damaged',q:'Q601'},
+    {n:'Cutting board with deep grooves — no longer cleanable',q:'Q601'},
+    {n:'Knives or utensils in disrepair, damaged, or rust present',q:'Q601'},
+    {n:'Non-food contact equipment in disrepair or damaged',q:'Q602'},
+    {n:'Cardboard reused or lining shelves',q:'Q602'},
+    {n:'No probe thermometer available',q:'Q700'},
+    {n:'No ProduceMaxx test strips available or expired',q:'Q700'},
+    {n:'No quat test strips available or expired',q:'Q700'},
+   ]
+  },
+  {id:'coffee',name:'Coffee',
+   af:['NO WATER in department while operating — stop food prep, call Division Food Safety','SEWAGE BACKUP while operating — close department, call Division Food Safety'],
+   high:[
+    {n:'Personal items / food / drinks on or above food contact surfaces',q:'Q100'},
+    {n:'Apron worn to restroom, breakroom, or outside building',q:'Q100'},
+    {n:'Associate did not wash hands when required',q:'Q101'},
+    {n:'Associate did not follow proper handwashing procedure',q:'Q101'},
+    {n:'Associate washed hands not at designated handsink',q:'Q101'},
+    {n:'Barehand contact with ready-to-eat food or drink items',q:'Q102'},
+    {n:'Gloves not changed between tasks',q:'Q102'},
+    {n:'Gloves reused after removal',q:'Q102'},
+    {n:'Gloves not worn over bandages or cuts',q:'Q102'},
+    {n:'Cold holding temp above 41°F — milk, cream, frappuccino base, dairy',q:'Q201'},
+    {n:'Items using Time as Public Health Control not labeled with discard time — or time exceeds 4 hours (cold)',q:'Q201'},
+    {n:'Expired RTE/TCS product — opened dairy or food items past use-by date',q:'Q300'},
+    {n:'Food uncovered with overhead contamination risk',q:'Q400'},
+    {n:'Food in contact with soiled equipment or surfaces',q:'Q400'},
+    {n:'Blender or blender pitcher soiled — food debris or build-up',q:'Q402'},
+    {n:'Steam wand soiled — milk residue or build-up present',q:'Q402'},
+    {n:'Portafilter or espresso equipment soiled — encrusted debris',q:'Q402'},
+    {n:'Coffee or beverage dispenser soiled',q:'Q402'},
+    {n:'Ice machine interior soiled',q:'Q402'},
+    {n:'Food containers, pitchers, or utensils soiled',q:'Q402'},
+    {n:'Prep sink soiled',q:'Q402'},
+    {n:'Spray bottles or buckets: improper sanitizer concentration',q:'Q403'},
+    {n:'Improper wash / rinse / sanitize procedure',q:'Q403'},
+    {n:'Pest evidence observed — rodent, cockroach, or fly',q:'Q500'},
+   ],
+   med:[
+    {n:'Handsink blocked or not accessible',q:'Q103'},
+    {n:'Handsink not supplied with soap',q:'Q103'},
+    {n:'Handsink not supplied with paper towels',q:'Q103'},
+    {n:'Handsink water temperature below 85°F',q:'Q103'},
+    {n:'No water at handsink (hot or cold)',q:'Q103'},
+    {n:'No date mark on opened dairy or TCS product held over 24 hours',q:'Q301'},
+    {n:'Chemicals improperly stored near food or food contact surfaces',q:'Q404'},
+    {n:'Chemicals improperly labeled — 2 or more',q:'Q404'},
+    {n:'Wiping cloths not stored in sanitizer solution between uses',q:'Q405'},
+    {n:'Floors soiled with excessive build-up',q:'Q503'},
+    {n:'Drains soiled or clogged',q:'Q503'},
+    {n:'Standing water present',q:'Q503'},
+    {n:'Temp log incomplete or not filled out',q:'Q800'},
+   ],
+   low:[
+    {n:'Evidence of eating, drinking, or tobacco in food area',q:'Q100'},
+    {n:'Chemicals improperly used or dispensed',q:'Q404'},
+    {n:'Non-food contact surfaces soiled — walls, shelving, equipment exterior',q:'Q505'},
+    {n:'Touch points or door handles heavily soiled',q:'Q505'},
+    {n:'Exterior door left open when not in active use',q:'Q506'},
+    {n:'Floor, wall, or ceiling in disrepair',q:'Q507'},
+    {n:'Door or door sweep in disrepair — gap present',q:'Q507'},
+    {n:'Plumbing leak or faucet in disrepair',q:'Q507'},
+    {n:'Food or packaging not elevated 6 inches off floor',q:'Q600'},
+    {n:'Food packaging not protected from overhead contamination',q:'Q600'},
+    {n:'Food contact surface in disrepair or damaged',q:'Q601'},
+    {n:'Non-food contact equipment in disrepair or damaged',q:'Q602'},
+    {n:'Cardboard reused or lining shelves',q:'Q602'},
+    {n:'No probe thermometer available',q:'Q700'},
+    {n:'No quat test strips available or strips expired',q:'Q700'},
+    {n:'Consumer advisory not posted where required',q:'Q801'},
+   ]
+  }
+];
+
+const PTS={high:7,med:4,low:1};
+const state={};
+DEPTS.forEach(d=>{
+  state[d.id]={
+    af:d.af.map(()=>false),
+    high:d.high.map(()=>({obs:false,note:'',photo:null})),
+    med:d.med.map(()=>({obs:false,note:'',photo:null})),
+    low:d.low.map(()=>({obs:false,note:'',photo:null})),
+  };
+});
+
+let activeDept='deli', activeFilter='all';
+
+function deptScore(id){
+  if(state[id].af.some(v=>v))return 0;
+  let d=0;
+  ['high','med','low'].forEach(r=>state[id][r].forEach(v=>{if(v.obs)d+=PTS[r];}));
+  return Math.max(0,100-d);
+}
+function storeScore(){return Math.round(DEPTS.reduce((a,d)=>a+deptScore(d.id),0)/DEPTS.length);}
+function deptObsCount(id){
+  let n=state[id].af.filter(v=>v).length;
+  ['high','med','low'].forEach(r=>state[id][r].forEach(v=>{if(v.obs)n++;}));
+  return n;
+}
+
+function updateScores(){
+  document.getElementById('storeScore').textContent=storeScore();
+  document.getElementById('bStore').textContent=storeScore();
+  document.getElementById('bDeptScore').textContent=deptScore(activeDept);
+  document.getElementById('bDeptName').textContent=DEPTS.find(d=>d.id===activeDept).name;
+  document.getElementById('bObs').textContent=deptObsCount(activeDept);
+  DEPTS.forEach(d=>{
+    const pill=document.querySelector('[data-pill="'+d.id+'"]');
+    if(pill){
+      pill.querySelector('.ps').textContent=deptScore(d.id);
+      const pc=pill.querySelector('.pc');
+      const cnt=deptObsCount(d.id);
+      pc.textContent=cnt>0?'('+cnt+')':'';
+    }
+  });
+}
+
+function setFilter(f){
+  activeFilter=f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('active',b.dataset.f===f));
+  applyFilter();
+}
+
+function applyFilter(){
+  document.querySelectorAll('.vcard').forEach(card=>{
+    const r=card.dataset.r, obs=card.dataset.obs==='1';
+    let show=true;
+    if(activeFilter==='high')show=r==='high';
+    else if(activeFilter==='med')show=r==='med';
+    else if(activeFilter==='obs')show=obs;
+    card.classList.toggle('hidden',!show);
+  });
+  // AF cards
+  document.querySelectorAll('.af-card').forEach(c=>{
+    c.style.display=(activeFilter==='obs'&&!c.classList.contains('triggered'))?'none':'flex';
+  });
+}
+
+function tapCard(card){
+  const {dept,r,idx}=card.dataset;
+  const v=state[dept][r][parseInt(idx)];
+  if(!v.obs){
+    v.obs=true;
+    card.classList.add('obs','expanded');
+    card.dataset.obs='1';
+    card.querySelector('.vcheck').textContent='✓';
+    updateScores(); applyFilter();
+  } else {
+    card.classList.toggle('expanded');
+  }
+}
+
+function tapCheck(e, card){
+  e.stopPropagation();
+  const {dept,r,idx}=card.dataset;
+  const v=state[dept][r][parseInt(idx)];
+  if(v.obs){
+    // Already marked - tap check to unmark
+    unmark(card);
+  } else {
+    tapCard(card);
+  }
+}
+
+function unmark(card){
+  const {dept,r,idx}=card.dataset;
+  const v=state[dept][r][parseInt(idx)];
+  v.obs=false; v.note=''; v.photo=null;
+  card.classList.remove('obs','expanded');
+  card.dataset.obs='0';
+  card.querySelector('.vcheck').textContent='';
+  card.querySelector('.vnote').value='';
+  const thumb=card.querySelector('.photo-thumb');
+  if(thumb)thumb.remove();
+  updateScores(); applyFilter();
+}
+
+function tapAF(el,id,i){
+  state[id].af[i]=!state[id].af[i];
+  el.classList.toggle('triggered',state[id].af[i]);
+  el.querySelector('.af-title').textContent=state[id].af[i]?'✓ OBSERVED — NOTED':'AUTO-FAIL = SCORE OF 0';
+  updateScores();
+}
+
+function renderDept(id){
+  const dept=DEPTS.find(d=>d.id===id);
+  const panel=document.getElementById('panel-'+id);
+  panel.innerHTML='';
+
+  // AF section
+  const afHdr=document.createElement('div');
+  afHdr.className='sec-hdr';
+  afHdr.innerHTML='<span class="sbadge sbadge-af">Auto-Fail</span><span class="sinfo">Score=0 — tap if observed</span>';
+  panel.appendChild(afHdr);
+
+  dept.af.forEach((af,i)=>{
+    const el=document.createElement('div');
+    el.className='af-card'+(state[id].af[i]?' triggered':'');
+    el.innerHTML='<div class="af-icon">⚠️</div><div><div class="af-title">'+(state[id].af[i]?'✓ OBSERVED — NOTED':'AUTO-FAIL = SCORE OF 0')+'</div><div class="af-body">'+af+'</div></div>';
+    el.onclick=()=>tapAF(el,id,i);
+    panel.appendChild(el);
+  });
+
+  // Violation sections
+  [{risk:'high',label:'High Risk',pts:'-7 pts',cls:'sbadge-h'},
+   {risk:'med',label:'Medium Risk',pts:'-4 pts',cls:'sbadge-m'},
+   {risk:'low',label:'Low Risk',pts:'-1 pt',cls:'sbadge-l'}
+  ].forEach(sec=>{
+    const hdr=document.createElement('div');
+    hdr.className='sec-hdr';
+    hdr.innerHTML='<span class="sbadge '+sec.cls+'">'+sec.label+'</span><span class="sinfo">'+sec.pts+' each — tap to mark</span><span class="scount">'+dept[sec.risk].length+'</span>';
+    panel.appendChild(hdr);
+
+    dept[sec.risk].forEach((item,idx)=>{
+      const v=state[id][sec.risk][idx];
+      const card=document.createElement('div');
+      card.className='vcard'+(v.obs?' obs':'')+(v.obs&&activeFilter==='all'?'':'')+' '+(shouldShow(sec.risk,v)?'':'hidden');
+      card.dataset.dept=id; card.dataset.r=sec.risk; card.dataset.idx=idx; card.dataset.obs=v.obs?'1':'0';
+      card.innerHTML=
+        '<div class="vhdr" onclick="tapCard(this.parentElement)">'+
+          '<div class="vcheck" onclick="tapCheck(event,this.closest(\'.vcard\'))">'+(v.obs?'✓':'')+'</div>'+
+          '<div class="vname">'+item.n+'</div>'+
+          '<div class="vq">'+item.q+'</div>'+
+          '<div class="vpts">-'+PTS[sec.risk]+'</div>'+
+        '</div>'+
+        '<div class="vdetail">'+
+          '<textarea class="vnote" placeholder="Note what you saw specifically..." oninput="state[\''+id+'\'][\'' + sec.risk + '\']['+idx+'].note=this.value">'+v.note+'</textarea>'+
+
+```
+      '<label class="photo-btn" style="margin-top:8px;width:100%;padding:10px;border:1.5px dashed #ddd;border-radius:8px;background:#fafafa;color:#888;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">'+
+      '📷 Add Photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addPhoto(this,\'' + id + '\',\'' + sec.risk + '\',' + idx + ')"></label>'+
+      '<button onclick="unmark(this.closest(\'.vcard\'))" style="margin-top:8px;width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;background:#fff;color:#aaa;font-size:12px;font-weight:600;cursor:pointer;">✕ Remove Observation</button>'+
+    '</div>';
+  panel.appendChild(card);
+});
+```
+
+});
+}
+
+function shouldShow(r,v){
+if(activeFilter===‘high’)return r===‘high’;
+if(activeFilter===‘med’)return r===‘med’;
+if(activeFilter===‘obs’)return v.obs;
+return true;
+}
+
+function switchDept(id){
+activeDept=id;
+document.querySelectorAll(’.tab’).forEach(t=>t.classList.toggle(‘active’,t.dataset.tab===id));
+document.querySelectorAll(’.dept-panel’).forEach(p=>p.classList.toggle(‘active’,p.id===‘panel-’+id));
+document.querySelectorAll(’.dpill’).forEach(p=>p.classList.toggle(‘active’,p.dataset.pill===id));
+updateScores();
+}
+
+function addPhoto(input, dept, r, idx){
+const file=input.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=function(e){
+state[dept][r][parseInt(idx)].photo=e.target.result;
+const card=input.closest(’.vcard’);
+let thumb=card.querySelector(’.photo-thumb’);
+if(!thumb){
+thumb=document.createElement(‘div’);
+thumb.className=‘photo-thumb’;
+input.parentElement.insertBefore(thumb,input);
+}
+const img=document.createElement(‘img’);
+img.src=e.target.result;
+const rmBtn=document.createElement(‘button’);
+rmBtn.className=‘photo-remove’;
+rmBtn.textContent=’\u2715’;
+rmBtn.onclick=function(){state[dept][r][parseInt(idx)].photo=null;thumb.remove();};
+thumb.innerHTML=’’;
+thumb.appendChild(img);
+thumb.appendChild(rmBtn);
+};
+reader.readAsDataURL(file);
+}
+
+function removePhoto(btn, dept, r, idx){
+state[dept][r][parseInt(idx)].photo=null;
+const thumb=btn.closest(’.photo-thumb’);
+if(thumb)thumb.remove();
+}
+
+function generatePDF(){
+const id=activeDept;
+const dept=DEPTS.find(d=>d.id===id);
+const s=state[id];
+const score=deptScore(id);
+const mgr=document.getElementById(‘mgrInput’).value||’’;
+const lead=document.getElementById(‘leadInput’).value||’’;
+const today=new Date().toLocaleDateString(‘en-US’,{weekday:‘long’,year:‘numeric’,month:‘long’,day:‘numeric’});
+const afs=dept.af.filter((_,i)=>s.af[i]);
+const obs={high:[],med:[],low:[]};
+[‘high’,‘med’,‘low’].forEach(r=>dept[r].forEach((item,i)=>{if(s[r][i].obs)obs[r].push({…item,note:s[r][i].note,photo:s[r][i].photo});}));
+const totalDed=obs.high.length*7+obs.med.length*4+obs.low.length*1;
+const hasIssues=afs.length>0||obs.high.length>0||obs.med.length>0||obs.low.length>0;
+
+const secHTML=(risk,label,pts,items)=>{
+if(!items.length)return’’;
+return’<div style="margin-bottom:20px">’+
+‘<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #e0e0e0">’+
+‘<span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:3px 8px;border-radius:4px;background:'+(risk==='high'?'#222':risk==='med'?'#777':'#aaa')+';color:#fff">’+label+’</span>’+
+‘<span style="font-size:11px;color:#888">’+pts+’ per violation</span>’+
+‘<span style="font-size:11px;font-weight:600;color:#444;margin-left:auto">’+items.length+’ x ‘+(risk===‘high’?7:risk===‘med’?4:1)+’ = ‘+items.length*(risk===‘high’?7:risk===‘med’?4:1)+’ pts</span>’+
+‘</div>’+
+items.map(item=>
+‘<div style="padding:8px 0;border-bottom:1px solid #f5f5f5">’+
+‘<div style="font-size:13px;color:#1a1a1a;line-height:1.4">’+item.n+’</div>’+
+‘<div style="font-size:10px;color:#ccc;margin-top:2px">’+item.q+’</div>’+
+(item.note?’<div style="font-size:12px;color:#666;font-style:italic;margin-top:3px">”’+item.note+’”</div>’:’’)+
+(item.photo?’<img src="'+item.photo+'" style="margin-top:8px;width:100%;max-height:220px;object-fit:cover;border-radius:6px;border:1px solid #e0e0e0">’:’’)+
+‘</div>’
+).join(’’)+
+‘</div>’;
+};
+
+const html=’<!DOCTYPE html><html><head><meta charset="UTF-8"><title>’+dept.name+’ Walk Report</title>’+
+‘<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,“Helvetica Neue”,sans-serif;color:#1a1a1a;background:#fff;padding:32px;max-width:680px;margin:0 auto}@media print{body{padding:20px}}</style>’+
+‘</head><body>’+
+‘<div style="border-bottom:2px solid #1a1a1a;padding-bottom:16px;margin-bottom:20px">’+
+‘<div style="font-size:12px;color:#888;margin-bottom:5px">’+today+’</div>’+
+‘<div style="font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px">’+dept.name+’</div>’+
+‘<div style="display:flex;gap:24px;font-size:12px;color:#555">’+
+(mgr?’<div><span style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.08em;margin-right:5px">Manager</span>’+mgr+’</div>’:’’)+
+(lead?’<div><span style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.08em;margin-right:5px">Lead</span>’+lead+’</div>’:’’)+
+‘</div>’+
+‘</div>’+
+‘<div style="display:flex;justify-content:space-between;align-items:center;background:#f5f5f5;border-radius:10px;padding:14px 18px;margin-bottom:24px">’+
+‘<div><div style="font-size:48px;font-weight:800;line-height:1;color:#1a1a1a">’+(afs.length>0?‘0’:score)+’</div>’+
+‘<div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.1em;margin-top:2px">’+(afs.length>0?‘Auto-Fail’:’/ 100’)+’</div></div>’+
+‘<div style="text-align:right;font-size:12px;color:#666;line-height:1.8">’+
+(obs.high.length?’<div>’+obs.high.length+’ High x 7 = ’+obs.high.length*7+’ pts</div>’:’’)+
+(obs.med.length?’<div>’+obs.med.length+’ Med x 4 = ‘+obs.med.length*4+’ pts</div>’:’’)+
+(obs.low.length?’<div>’+obs.low.length+’ Low x 1 = ‘+obs.low.length+’ pts</div>’:’’)+
+(totalDed?’<div style="border-top:1px solid #ddd;margin-top:4px;padding-top:4px;font-weight:700">Total: -’+totalDed+’ pts</div>’:’’)+
+‘</div>’+
+‘</div>’+
+(afs.length?’<div style="background:#1a1a1a;color:#fff;border-radius:8px;padding:12px 16px;margin-bottom:20px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">⚠ Auto-Fail Condition Observed</div>’+afs.map(a=>’<div style="font-size:12px;color:#ccc;margin-bottom:3px">’+a+’</div>’).join(’’)+’</div>’:’’)+
+(!hasIssues?’<div style="text-align:center;padding:32px;color:#888;font-size:14px;font-weight:600;border:2px dashed #e0e0e0;border-radius:10px;margin-bottom:24px">✓ No violations observed in this department</div>’:’’)+
+secHTML(‘high’,‘High Risk’,’-7’,obs.high)+
+secHTML(‘med’,‘Medium Risk’,’-4’,obs.med)+
+secHTML(‘low’,‘Low Risk’,’-1’,obs.low)+
+‘<div style="margin-top:32px;padding-top:20px;border-top:1px solid #e0e0e0">’+
+‘<div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#aaa;margin-bottom:20px">Acknowledgment</div>’+
+‘<div style="display:flex;gap:40px">’+
+‘<div style="flex:1"><div style="border-bottom:1.5px solid #1a1a1a;height:28px;margin-bottom:4px"></div><div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.08em">Lead Signature</div></div>’+
+‘<div style="flex:1"><div style="border-bottom:1.5px solid #1a1a1a;height:28px;margin-bottom:4px"></div><div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.08em">Date</div></div>’+
+‘</div>’+
+‘</div>’+
+‘</body></html>’;
+
+const win=window.open(’’,’_blank’);
+if(win){win.document.write(html);win.document.close();setTimeout(()=>win.print(),600);}
+else{alert(‘Please allow popups for this page to generate the PDF.’);}
+}
+
+function newWalk(){
+if(!confirm(‘Start a new walk? All observations will be cleared.’))return;
+DEPTS.forEach(d=>{
+state[d.id].af.forEach((_,i)=>{state[d.id].af[i]=false;});
+[‘high’,‘med’,‘low’].forEach(r=>state[d.id][r].forEach(v=>{v.obs=false;v.note=’’;v.photo=null;}));
+renderDept(d.id);
+});
+document.getElementById(‘leadInput’).value=’’;
+updateScores();
+}
+
+function buildUI(){
+const tabBar=document.getElementById(‘tabBar’);
+const panels=document.getElementById(‘deptPanels’);
+const pills=document.getElementById(‘deptPills’);
+const now=new Date();
+document.getElementById(‘metaDateDisplay’).textContent=now.toLocaleDateString(‘en-US’,{month:‘short’,day:‘numeric’,year:‘numeric’});
+
+DEPTS.forEach((d,i)=>{
+const tab=document.createElement(‘div’);
+tab.className=‘tab’+(i===0?’ active’:’’);
+tab.textContent=d.name; tab.dataset.tab=d.id;
+tab.onclick=()=>switchDept(d.id);
+tabBar.appendChild(tab);
+
+```
+const panel=document.createElement('div');
+panel.className='dept-panel'+(i===0?' active':'');
+panel.id='panel-'+d.id;
+panels.appendChild(panel);
+
+const pill=document.createElement('div');
+pill.className='dpill'+(i===0?' active':'');
+pill.dataset.pill=d.id;
+pill.innerHTML='<span class="pn">'+d.name+'</span><span class="ps">100</span><span class="pc"></span>';
+pill.onclick=()=>switchDept(d.id);
+pills.appendChild(pill);
+
+renderDept(d.id);
+```
+
+});
+updateScores();
+}
+
+buildUI();
+</script>
+
+</body>
+</html>
